@@ -67,5 +67,6 @@ It works with direct messages, group messages, and server channels, and supports
 
 ## Screenshots
 
-![channel list](.assets/list.png)
-![rendered output](.assets/output.png)
+| Application | Output |
+| :---: | :---: |
+| ![Application](.assets/list.png) | ![Output](.assets/output.png) |

@@ -19,8 +19,9 @@ public partial record Application
         var id = json.GetProperty("id").GetNonWhiteSpaceString().Pipe(Snowflake.Parse);
         var name = json.GetProperty("name").GetNonWhiteSpaceString();
 
-        var flags =
-            json.GetPropertyOrNull("flags")?.GetInt32OrNull()?.Pipe(x => (ApplicationFlags)x)
+        var flags = json.GetPropertyOrNull("flags")
+            ?.GetInt32OrNull()
+            ?.Pipe(x => (ApplicationFlags)x)
             ?? ApplicationFlags.None;
 
         return new Application(id, name, flags);

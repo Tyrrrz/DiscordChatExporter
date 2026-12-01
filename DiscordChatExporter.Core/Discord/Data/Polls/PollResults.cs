@@ -19,11 +19,10 @@ public record PollResults(bool IsFinalized, IReadOnlyList<PollAnswerResult> Answ
     {
         var isFinalized = json.GetPropertyOrNull("is_finalized")?.GetBooleanOrNull() ?? false;
 
-        var answers =
-            json.GetPropertyOrNull("answer_counts")
-                ?.EnumerateArrayOrNull()
-                ?.Select(PollAnswerResult.Parse)
-                .ToArray()
+        var answers = json.GetPropertyOrNull("answer_counts")
+            ?.EnumerateArrayOrNull()
+            ?.Select(PollAnswerResult.Parse)
+            .ToArray()
             ?? [];
 
         return new PollResults(isFinalized, answers);

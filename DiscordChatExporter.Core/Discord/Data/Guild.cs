@@ -22,10 +22,9 @@ public partial record Guild
         var id = json.GetProperty("id").GetNonWhiteSpaceString().Pipe(Snowflake.Parse);
         var name = json.GetProperty("name").GetNonNullString();
 
-        var iconUrl =
-            json.GetPropertyOrNull("icon")
-                ?.GetNonWhiteSpaceStringOrNull()
-                ?.Pipe(h => ImageCdn.GetGuildIconUrl(id, h))
+        var iconUrl = json.GetPropertyOrNull("icon")
+            ?.GetNonWhiteSpaceStringOrNull()
+            ?.Pipe(h => ImageCdn.GetGuildIconUrl(id, h))
             ?? ImageCdn.GetFallbackUserAvatarUrl();
 
         return new Guild(id, name, iconUrl);

@@ -158,41 +158,32 @@ public partial class ExportRequest
         Snowflake? after,
         Snowflake? before
     ) =>
-        Regex.Replace(
-            path,
-            "%.",
-            m =>
-                Path.EscapeFileName(
-                    m.Value switch
-                    {
-                        "%g" => guild.Id.ToString(),
-                        "%G" => guild.Name,
+        Regex.Replace(path, "%.", m =>
+            Path.EscapeFileName(
+                m.Value switch
+                {
+                    "%g" => guild.Id.ToString(),
+                    "%G" => guild.Name,
 
-                        "%t" => channel.Parent?.Id.ToString() ?? "",
-                        "%T" => channel.Parent?.Name ?? "",
+                    "%t" => channel.Parent?.Id.ToString() ?? "",
+                    "%T" => channel.Parent?.Name ?? "",
 
-                        "%c" => channel.Id.ToString(),
-                        "%C" => channel.Name,
+                    "%c" => channel.Id.ToString(),
+                    "%C" => channel.Name,
 
-                        "%p" => channel.Position?.ToString(CultureInfo.InvariantCulture) ?? "0",
-                        "%P" => channel.Parent?.Position?.ToString(CultureInfo.InvariantCulture)
-                            ?? "0",
+                    "%p" => channel.Position?.ToString(CultureInfo.InvariantCulture) ?? "0",
+                    "%P" => channel.Parent?.Position?.ToString(CultureInfo.InvariantCulture) ?? "0",
 
-                        "%a" => after?.ToDate().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                            ?? "",
-                        "%b" => before
-                            ?.ToDate()
-                            .ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                            ?? "",
-                        "%d" => DateTimeOffset.Now.ToString(
-                            "yyyy-MM-dd",
-                            CultureInfo.InvariantCulture
-                        ),
+                    "%a" => after?.ToDate().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                        ?? "",
+                    "%b" => before?.ToDate().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                        ?? "",
+                    "%d" => DateTimeOffset.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
 
-                        "%%" => "%",
-                        _ => m.Value,
-                    }
-                )
+                    "%%" => "%",
+                    _ => m.Value,
+                }
+            )
         );
 
     private static string GetOutputBaseFilePath(

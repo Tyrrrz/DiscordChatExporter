@@ -31,28 +31,25 @@ public partial class ExportGuildCommand : ExportCommandBase
         var fetchedChannelsCount = 0;
         await console
             .CreateStatusTicker()
-            .StartAsync(
-                "...",
-                async ctx =>
+            .StartAsync("...", async ctx =>
+            {
+                await foreach (
+                    var channel in Discord.GetGuildChannelsAsync(GuildId, cancellationToken)
+                )
                 {
-                    await foreach (
-                        var channel in Discord.GetGuildChannelsAsync(GuildId, cancellationToken)
-                    )
-                    {
-                        if (channel.IsCategory)
-                            continue;
+                    if (channel.IsCategory)
+                        continue;
 
-                        if (!IncludeVoiceChannels && channel.IsVoice)
-                            continue;
+                    if (!IncludeVoiceChannels && channel.IsVoice)
+                        continue;
 
-                        channels.Add(channel);
+                    channels.Add(channel);
 
-                        ctx.Status(Markup.Escape($"Fetched '{channel.GetHierarchicalName()}'."));
+                    ctx.Status(Markup.Escape($"Fetched '{channel.GetHierarchicalName()}'."));
 
-                        fetchedChannelsCount++;
-                    }
+                    fetchedChannelsCount++;
                 }
-            );
+            });
 
         await console.Output.WriteLineAsync($"Fetched {fetchedChannelsCount} channel(s).");
 

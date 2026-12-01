@@ -18,20 +18,19 @@ public record Poll(
 {
     public static Poll Parse(JsonElement json)
     {
-        var question =
-            json.GetProperty("question").GetPropertyOrNull("text")?.GetStringOrNull() ?? "";
+        var question = json.GetProperty("question").GetPropertyOrNull("text")?.GetStringOrNull()
+            ?? "";
 
-        var answers =
-            json.GetPropertyOrNull("answers")
-                ?.EnumerateArrayOrNull()
-                ?.Select(PollAnswer.Parse)
-                .ToArray()
+        var answers = json.GetPropertyOrNull("answers")
+            ?.EnumerateArrayOrNull()
+            ?.Select(PollAnswer.Parse)
+            .ToArray()
             ?? [];
 
         var expiresAt = json.GetPropertyOrNull("expiry")?.GetDateTimeOffsetOrNull();
 
-        var allowsMultipleAnswers =
-            json.GetPropertyOrNull("allow_multiselect")?.GetBooleanOrNull() ?? false;
+        var allowsMultipleAnswers = json.GetPropertyOrNull("allow_multiselect")?.GetBooleanOrNull()
+            ?? false;
 
         var results = json.GetPropertyOrNull("results")?.Pipe(PollResults.Parse);
 

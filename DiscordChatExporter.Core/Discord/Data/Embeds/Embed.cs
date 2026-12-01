@@ -50,11 +50,10 @@ public partial record Embed
     {
         var title = json.GetPropertyOrNull("title")?.GetStringOrNull();
 
-        var kind =
-            json.GetPropertyOrNull("type")
-                ?.GetStringOrNull()
-                ?.Replace("_", "")
-                .Pipe(s => Enum.ParseOrNull<EmbedKind>(s, true))
+        var kind = json.GetPropertyOrNull("type")
+            ?.GetStringOrNull()
+            ?.Replace("_", "")
+            .Pipe(s => Enum.ParseOrNull<EmbedKind>(s, true))
             ?? EmbedKind.Rich;
 
         var url = json.GetPropertyOrNull("url")?.GetNonWhiteSpaceStringOrNull();
@@ -68,11 +67,10 @@ public partial record Embed
         var author = json.GetPropertyOrNull("author")?.Pipe(EmbedAuthor.Parse);
         var description = json.GetPropertyOrNull("description")?.GetStringOrNull();
 
-        var fields =
-            json.GetPropertyOrNull("fields")
-                ?.EnumerateArrayOrNull()
-                ?.Select(EmbedField.Parse)
-                .ToArray()
+        var fields = json.GetPropertyOrNull("fields")
+            ?.EnumerateArrayOrNull()
+            ?.Select(EmbedField.Parse)
+            .ToArray()
             ?? [];
 
         var thumbnail = json.GetPropertyOrNull("thumbnail")?.Pipe(EmbedImage.Parse);
@@ -84,11 +82,10 @@ public partial record Embed
         // are stored as an array. The API will only ever return one image, but we deal
         // with this by merging related embeds at the end of the message parsing process.
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/695
-        var images =
-            json.GetPropertyOrNull("image")
-                ?.Pipe(EmbedImage.Parse)
-                .ToSingletonEnumerable()
-                .ToArray()
+        var images = json.GetPropertyOrNull("image")
+            ?.Pipe(EmbedImage.Parse)
+            .ToSingletonEnumerable()
+            .ToArray()
             ?? [];
 
         var video = json.GetPropertyOrNull("video")?.Pipe(EmbedVideo.Parse);

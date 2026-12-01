@@ -45,10 +45,9 @@ public partial class DataDump
 
         // Use case-insensitive search to accommodate for different data dump versions
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/1459
-        var entry =
-            archive.Entries.FirstOrDefault(e =>
-                e.FullName.Equals("messages/index.json", StringComparison.OrdinalIgnoreCase)
-            )
+        var entry = archive.Entries.FirstOrDefault(e =>
+            e.FullName.Equals("messages/index.json", StringComparison.OrdinalIgnoreCase)
+        )
             ?? throw new InvalidOperationException(
                 "Failed to locate the channel index inside the data package."
             );

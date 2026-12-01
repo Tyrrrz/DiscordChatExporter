@@ -11,8 +11,9 @@ public record PollAnswer(int Id, string Text, Emoji? Emoji)
     {
         var id = json.GetProperty("answer_id").GetInt32();
 
-        var text =
-            json.GetPropertyOrNull("poll_media")?.GetPropertyOrNull("text")?.GetStringOrNull()
+        var text = json.GetPropertyOrNull("poll_media")
+            ?.GetPropertyOrNull("text")
+            ?.GetStringOrNull()
             ?? "";
 
         var emoji = json.GetPropertyOrNull("poll_media")

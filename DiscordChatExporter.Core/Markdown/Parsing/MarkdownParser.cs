@@ -171,15 +171,13 @@ internal static partial class MarkdownParser
     /* Mentions */
 
     private static readonly IMatcher<MarkdownContext, MarkdownNode> EveryoneMentionNodeMatcher =
-        new StringMatcher<MarkdownContext, MarkdownNode>(
-            "@everyone",
-            (_, _) => new MentionNode(null, MentionKind.Everyone)
+        new StringMatcher<MarkdownContext, MarkdownNode>("@everyone", (_, _) =>
+            new MentionNode(null, MentionKind.Everyone)
         );
 
     private static readonly IMatcher<MarkdownContext, MarkdownNode> HereMentionNodeMatcher =
-        new StringMatcher<MarkdownContext, MarkdownNode>(
-            "@here",
-            (_, _) => new MentionNode(null, MentionKind.Here)
+        new StringMatcher<MarkdownContext, MarkdownNode>("@here", (_, _) =>
+            new MentionNode(null, MentionKind.Here)
         );
 
     private static readonly IMatcher<MarkdownContext, MarkdownNode> UserMentionNodeMatcher =
@@ -437,10 +435,8 @@ internal static partial class MarkdownParser
             return [new TextNode(segment.ToString())];
 
         return matcher
-            .MatchAll(
-                new MarkdownContext(context.Depth + 1),
-                segment,
-                (_, s) => new TextNode(s.ToString())
+            .MatchAll(new MarkdownContext(context.Depth + 1), segment, (_, s) =>
+                new TextNode(s.ToString())
             )
             .Select(r => r.Value)
             .ToArray();

@@ -52,33 +52,30 @@ public partial class ExportAllCommand : ExportCommandBase
                 var fetchedChannelsCount = 0;
                 await console
                     .CreateStatusTicker()
-                    .StartAsync(
-                        "...",
-                        async ctx =>
-                        {
-                            await foreach (
-                                var channel in Discord.GetGuildChannelsAsync(
-                                    guild.Id,
-                                    cancellationToken
-                                )
+                    .StartAsync("...", async ctx =>
+                    {
+                        await foreach (
+                            var channel in Discord.GetGuildChannelsAsync(
+                                guild.Id,
+                                cancellationToken
                             )
-                            {
-                                if (channel.IsCategory)
-                                    continue;
+                        )
+                        {
+                            if (channel.IsCategory)
+                                continue;
 
-                                if (!IncludeVoiceChannels && channel.IsVoice)
-                                    continue;
+                            if (!IncludeVoiceChannels && channel.IsVoice)
+                                continue;
 
-                                channels.Add(channel);
+                            channels.Add(channel);
 
-                                ctx.Status(
-                                    Markup.Escape($"Fetched '{channel.GetHierarchicalName()}'.")
-                                );
+                            ctx.Status(
+                                Markup.Escape($"Fetched '{channel.GetHierarchicalName()}'.")
+                            );
 
-                                fetchedChannelsCount++;
-                            }
+                            fetchedChannelsCount++;
                         }
-                    );
+                    });
 
                 await console.Output.WriteLineAsync($"Fetched {fetchedChannelsCount} channel(s).");
             }
@@ -93,34 +90,29 @@ public partial class ExportAllCommand : ExportCommandBase
 
             await console
                 .CreateStatusTicker()
-                .StartAsync(
-                    "...",
-                    async ctx =>
+                .StartAsync("...", async ctx =>
+                {
+                    foreach (var dumpChannel in dump.Channels)
                     {
-                        foreach (var dumpChannel in dump.Channels)
+                        ctx.Status(
+                            Markup.Escape($"Fetching '{dumpChannel.Name}' ({dumpChannel.Id})...")
+                        );
+
+                        try
                         {
-                            ctx.Status(
-                                Markup.Escape(
-                                    $"Fetching '{dumpChannel.Name}' ({dumpChannel.Id})..."
-                                )
+                            var channel = await Discord.GetChannelAsync(
+                                dumpChannel.Id,
+                                cancellationToken
                             );
 
-                            try
-                            {
-                                var channel = await Discord.GetChannelAsync(
-                                    dumpChannel.Id,
-                                    cancellationToken
-                                );
-
-                                channels.Add(channel);
-                            }
-                            catch (DiscordChatExporterException)
-                            {
-                                inaccessibleChannels.Add(dumpChannel);
-                            }
+                            channels.Add(channel);
+                        }
+                        catch (DiscordChatExporterException)
+                        {
+                            inaccessibleChannels.Add(dumpChannel);
                         }
                     }
-                );
+                });
 
             await console.Output.WriteLineAsync($"Fetched {channels} channel(s).");
 

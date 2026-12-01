@@ -39,8 +39,7 @@ public partial class ExportChannelsCommand : ExportCommandBase
             // Unwrap categories
             if (channel.IsCategory)
             {
-                var guildChannels =
-                    channelsByGuild.GetValueOrDefault(channel.GuildId)
+                var guildChannels = channelsByGuild.GetValueOrDefault(channel.GuildId)
                     ?? await Discord.GetGuildChannelsAsync(channel.GuildId, cancellationToken);
 
                 foreach (var guildChannel in guildChannels)

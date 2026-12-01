@@ -14,8 +14,9 @@ public record MessageReference(
 {
     public static MessageReference Parse(JsonElement json)
     {
-        var kind =
-            json.GetPropertyOrNull("type")?.GetInt32OrNull()?.Pipe(t => (MessageReferenceKind)t)
+        var kind = json.GetPropertyOrNull("type")
+            ?.GetInt32OrNull()
+            ?.Pipe(t => (MessageReferenceKind)t)
             ?? MessageReferenceKind.Default;
 
         var messageId = json.GetPropertyOrNull("message_id")

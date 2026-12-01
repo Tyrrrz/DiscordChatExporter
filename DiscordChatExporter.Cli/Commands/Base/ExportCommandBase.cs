@@ -208,30 +208,25 @@ public abstract class ExportCommandBase : DiscordCommandBase
                 var fetchedThreadsCount = 0;
                 await console
                     .CreateStatusTicker()
-                    .StartAsync(
-                        "...",
-                        async ctx =>
-                        {
-                            await foreach (
-                                var thread in Discord.GetChannelThreadsAsync(
-                                    channels,
-                                    ThreadInclusionMode == ThreadInclusionMode.All,
-                                    Before,
-                                    After,
-                                    cancellationToken
-                                )
+                    .StartAsync("...", async ctx =>
+                    {
+                        await foreach (
+                            var thread in Discord.GetChannelThreadsAsync(
+                                channels,
+                                ThreadInclusionMode == ThreadInclusionMode.All,
+                                Before,
+                                After,
+                                cancellationToken
                             )
-                            {
-                                unwrappedChannels.Add(thread);
+                        )
+                        {
+                            unwrappedChannels.Add(thread);
 
-                                ctx.Status(
-                                    Markup.Escape($"Fetched '{thread.GetHierarchicalName()}'.")
-                                );
+                            ctx.Status(Markup.Escape($"Fetched '{thread.GetHierarchicalName()}'."));
 
-                                fetchedThreadsCount++;
-                            }
+                            fetchedThreadsCount++;
                         }
-                    );
+                    });
 
                 // Remove forums, as they cannot be exported directly and their constituent threads
                 // have already been fetched.

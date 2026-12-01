@@ -19,30 +19,29 @@ public record MessageSnapshot(
 {
     public static MessageSnapshot Parse(JsonElement json)
     {
-        var timestamp =
-            json.GetPropertyOrNull("timestamp")?.GetDateTimeOffsetOrNull()
+        var timestamp = json.GetPropertyOrNull("timestamp")?.GetDateTimeOffsetOrNull()
             ?? DateTimeOffset.MinValue;
 
         var editedTimestamp = json.GetPropertyOrNull("edited_timestamp")?.GetDateTimeOffsetOrNull();
 
         var content = json.GetPropertyOrNull("content")?.GetStringOrNull() ?? "";
 
-        var attachments =
-            json.GetPropertyOrNull("attachments")
-                ?.EnumerateArrayOrNull()
-                ?.Select(Attachment.Parse)
-                .ToArray()
+        var attachments = json.GetPropertyOrNull("attachments")
+            ?.EnumerateArrayOrNull()
+            ?.Select(Attachment.Parse)
+            .ToArray()
             ?? [];
 
-        var embeds =
-            json.GetPropertyOrNull("embeds")?.EnumerateArrayOrNull()?.Select(Embed.Parse).ToArray()
+        var embeds = json.GetPropertyOrNull("embeds")
+            ?.EnumerateArrayOrNull()
+            ?.Select(Embed.Parse)
+            .ToArray()
             ?? [];
 
-        var stickers =
-            json.GetPropertyOrNull("sticker_items")
-                ?.EnumerateArrayOrNull()
-                ?.Select(Sticker.Parse)
-                .ToArray()
+        var stickers = json.GetPropertyOrNull("sticker_items")
+            ?.EnumerateArrayOrNull()
+            ?.Select(Sticker.Parse)
+            .ToArray()
             ?? [];
 
         return new MessageSnapshot(

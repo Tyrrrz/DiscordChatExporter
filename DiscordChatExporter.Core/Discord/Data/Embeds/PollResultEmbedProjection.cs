@@ -29,8 +29,9 @@ public partial record PollResultEmbedProjection
             .TryGetField("victor_answer_emoji_id")
             ?.Value?.Pipe(v => Snowflake.TryParse(v));
 
-        var isAnimated =
-            embed.TryGetField("victor_answer_emoji_animated")?.Value?.Pipe(bool.ParseOrNull)
+        var isAnimated = embed
+            .TryGetField("victor_answer_emoji_animated")
+            ?.Value?.Pipe(bool.ParseOrNull)
             ?? false;
 
         return new Emoji(id, name, isAnimated);
@@ -43,16 +44,14 @@ public partial record PollResultEmbedProjection
 
         var question = embed.TryGetField("poll_question_text")?.Value ?? "";
 
-        var totalVoteCount =
-            embed
-                .TryGetField("total_votes")
-                ?.Value?.Pipe(v => int.ParseOrNull(v, CultureInfo.InvariantCulture))
+        var totalVoteCount = embed
+            .TryGetField("total_votes")
+            ?.Value?.Pipe(v => int.ParseOrNull(v, CultureInfo.InvariantCulture))
             ?? 0;
 
-        var winningVoteCount =
-            embed
-                .TryGetField("victor_answer_votes")
-                ?.Value?.Pipe(v => int.ParseOrNull(v, CultureInfo.InvariantCulture))
+        var winningVoteCount = embed
+            .TryGetField("victor_answer_votes")
+            ?.Value?.Pipe(v => int.ParseOrNull(v, CultureInfo.InvariantCulture))
             ?? 0;
 
         var winningAnswerId = embed

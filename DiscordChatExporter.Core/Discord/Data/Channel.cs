@@ -66,10 +66,9 @@ public partial record Channel
         var id = json.GetProperty("id").GetNonWhiteSpaceString().Pipe(Snowflake.Parse);
         var kind = json.GetProperty("type").GetInt32().Pipe(t => (ChannelKind)t);
 
-        var guildId =
-            json.GetPropertyOrNull("guild_id")
-                ?.GetNonWhiteSpaceStringOrNull()
-                ?.Pipe(Snowflake.Parse)
+        var guildId = json.GetPropertyOrNull("guild_id")
+            ?.GetNonWhiteSpaceStringOrNull()
+            ?.Pipe(Snowflake.Parse)
             ?? Guild.DirectMessages.Id;
 
         var name =
@@ -94,10 +93,9 @@ public partial record Channel
 
         var topic = json.GetPropertyOrNull("topic")?.GetStringOrNull();
 
-        var isArchived =
-            json.GetPropertyOrNull("thread_metadata")
-                ?.GetPropertyOrNull("archived")
-                ?.GetBooleanOrNull()
+        var isArchived = json.GetPropertyOrNull("thread_metadata")
+            ?.GetPropertyOrNull("archived")
+            ?.GetBooleanOrNull()
             ?? false;
 
         var lastMessageId = json.GetPropertyOrNull("last_message_id")

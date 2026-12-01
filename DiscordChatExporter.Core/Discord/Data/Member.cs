@@ -27,12 +27,11 @@ public partial record Member
         var user = json.GetProperty("user").Pipe(User.Parse);
         var displayName = json.GetPropertyOrNull("nick")?.GetNonWhiteSpaceStringOrNull();
 
-        var roleIds =
-            json.GetPropertyOrNull("roles")
-                ?.EnumerateArray()
-                .Select(j => j.GetNonWhiteSpaceString())
-                .Select(Snowflake.Parse)
-                .ToArray()
+        var roleIds = json.GetPropertyOrNull("roles")
+            ?.EnumerateArray()
+            .Select(j => j.GetNonWhiteSpaceString())
+            .Select(Snowflake.Parse)
+            .ToArray()
             ?? [];
 
         var avatarUrl = guildId is not null

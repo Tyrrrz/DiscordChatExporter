@@ -9,46 +9,20 @@ namespace DiscordChatExporter.Gui.Views.Controls;
 
 public partial class HyperLink : UserControl
 {
-    public static readonly StyledProperty<string?> TextProperty =
-        TextBlock.TextProperty.AddOwner<HyperLink>();
-
-    public static readonly StyledProperty<ICommand?> CommandProperty =
-        Button.CommandProperty.AddOwner<HyperLink>();
-
-    public static readonly StyledProperty<object?> CommandParameterProperty =
-        Button.CommandParameterProperty.AddOwner<HyperLink>();
-
-    // If Url is set and Command is not set, clicking will open this URL in the default browser.
-    public static readonly StyledProperty<string?> UrlProperty = AvaloniaProperty.Register<
-        HyperLink,
-        string?
-    >(nameof(Url));
-
     public HyperLink() => InitializeComponent();
 
-    public string? Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(TextBlock))]
+    public partial string? Text { get; set; }
 
-    public ICommand? Command
-    {
-        get => GetValue(CommandProperty);
-        set => SetValue(CommandProperty, value);
-    }
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(Button))]
+    public partial ICommand? Command { get; set; }
 
-    public object? CommandParameter
-    {
-        get => GetValue(CommandParameterProperty);
-        set => SetValue(CommandParameterProperty, value);
-    }
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(Button))]
+    public partial object? CommandParameter { get; set; }
 
-    public string? Url
-    {
-        get => GetValue(UrlProperty);
-        set => SetValue(UrlProperty, value);
-    }
+    // If Url is set and Command is not set, clicking will open this URL in the default browser
+    [GeneratedStyledProperty]
+    public partial string? Url { get; set; }
 
     private void TextBlock_OnPointerReleased(object? sender, PointerReleasedEventArgs args)
     {

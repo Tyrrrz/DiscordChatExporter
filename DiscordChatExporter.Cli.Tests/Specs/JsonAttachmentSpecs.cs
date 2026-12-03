@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class JsonAttachmentSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_generic_attachment()
     {
         // Act
@@ -36,7 +35,7 @@ public class JsonAttachmentSpecs
         attachments[0].GetProperty("fileSizeBytes").GetInt64().Should().Be(11);
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_an_image_attachment()
     {
         // Act
@@ -63,7 +62,7 @@ public class JsonAttachmentSpecs
         attachments[0].GetProperty("fileSizeBytes").GetInt64().Should().Be(466335);
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_video_attachment()
     {
         // Act
@@ -95,7 +94,7 @@ public class JsonAttachmentSpecs
         attachments[0].GetProperty("fileSizeBytes").GetInt64().Should().Be(3114374);
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_an_audio_attachment()
     {
         // Act

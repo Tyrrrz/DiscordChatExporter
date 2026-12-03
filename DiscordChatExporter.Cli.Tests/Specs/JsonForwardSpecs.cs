@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class JsonForwardSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_forwarded_message()
     {
         // Act

@@ -5,13 +5,12 @@ using AngleSharp.Dom;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class HtmlAttachmentSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_generic_attachment()
     {
         // Act
@@ -30,7 +29,7 @@ public class HtmlAttachmentSpecs
             .Contain(u => u.Contains("Test.txt", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_an_image_attachment()
     {
         // Act
@@ -49,7 +48,7 @@ public class HtmlAttachmentSpecs
             .Contain(u => u.Contains("bird-thumbnail.png", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_video_attachment()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/333
@@ -71,7 +70,7 @@ public class HtmlAttachmentSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_an_audio_attachment()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/333

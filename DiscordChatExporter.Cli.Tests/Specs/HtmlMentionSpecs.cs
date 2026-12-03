@@ -3,13 +3,12 @@ using AngleSharp.Dom;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class HtmlMentionSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_user_mention()
     {
         // Act
@@ -23,7 +22,7 @@ public class HtmlMentionSpecs
         message.InnerHtml.Should().Contain("tyrrrz");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_text_channel_mention()
     {
         // Act
@@ -36,7 +35,7 @@ public class HtmlMentionSpecs
         message.Text().Should().Contain("Text channel mention: #mention-tests");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_voice_channel_mention()
     {
         // Act
@@ -49,7 +48,7 @@ public class HtmlMentionSpecs
         message.Text().Should().Contain("Voice channel mention: 🔊general");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_role_mention()
     {
         // Act
@@ -62,7 +61,7 @@ public class HtmlMentionSpecs
         message.Text().Should().Contain("Role mention: @Role 1");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_thread_mention()
     {
         // Act

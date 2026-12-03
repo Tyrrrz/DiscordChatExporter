@@ -2,13 +2,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using PowerKit.Extensions;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class PlainTextForwardSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_forwarded_message()
     {
         // Act

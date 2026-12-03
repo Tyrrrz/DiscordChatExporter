@@ -5,13 +5,12 @@ using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
 using PowerKit.Extensions;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class HtmlPollSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_poll()
     {
         // Act
@@ -45,7 +44,7 @@ public class HtmlPollSpecs
             .And.Contain("dce");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_poll_result()
     {
         // Act

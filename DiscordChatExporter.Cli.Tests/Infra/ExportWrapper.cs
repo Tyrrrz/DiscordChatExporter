@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 using AngleSharp.Dom;
@@ -21,7 +20,7 @@ public static class ExportWrapper
     private static readonly AsyncKeyedLocker<string> Locker = new();
 
     private static readonly string DirPath = Path.Combine(
-        Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)
+        Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location)
             ?? Directory.GetCurrentDirectory(),
         "ExportCache"
     );

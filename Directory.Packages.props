@@ -13,7 +13,6 @@
     <PackageVersion Include="CliFx" Version="3.0.1" />
     <PackageVersion Include="Cogwheel" Version="2.1.2" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="CSharpier.MsBuild" Version="1.4.2" />
     <PackageVersion Include="Deorcify" Version="2.0.1" />
     <PackageVersion Include="DialogHost.Avalonia" Version="0.12.4" />
@@ -30,7 +29,6 @@
     />
     <PackageVersion Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Onova" Version="2.6.13" />
     <PackageVersion Include="Polly" Version="8.9.1" />
     <PackageVersion Include="PowerKit" Version="2.5.0" />
@@ -40,8 +38,7 @@
     <PackageVersion Include="Superpower" Version="3.1.0" />
     <PackageVersion Include="ThisAssembly.Project" Version="2.1.6" />
     <PackageVersion Include="WebMarkupMin.Core" Version="2.24.2" />
-    <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="TUnit" Version="1.90.2" />
     <PackageVersion Include="YoutubeExplode" Version="6.6.4" />
   </ItemGroup>
 </Project>

@@ -10,13 +10,12 @@ using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Exporting;
 using DiscordChatExporter.Core.Exporting.Filtering;
 using PowerKit;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class FilterSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_that_contain_the_specified_text()
     {
         // Arrange
@@ -42,7 +41,7 @@ public class FilterSpecs
             .AllSatisfy(c => c.Contains("Some random text", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_that_were_sent_by_the_specified_author()
     {
         // Arrange
@@ -68,7 +67,7 @@ public class FilterSpecs
             .AllBe("tyrrrz");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_that_contain_images()
     {
         // Arrange
@@ -94,7 +93,7 @@ public class FilterSpecs
             .AllSatisfy(c => c.Contains("This has image", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_that_have_been_pinned()
     {
         // Arrange
@@ -120,7 +119,7 @@ public class FilterSpecs
             .AllSatisfy(c => c.Contains("This is pinned", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_that_contain_guild_invites()
     {
         // Arrange
@@ -146,7 +145,7 @@ public class FilterSpecs
             .AllSatisfy(c => c.Contains("This has invite", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_that_contain_the_specified_mention()
     {
         // Arrange

@@ -8,13 +8,12 @@ using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Cli.Tests.Utils;
 using DiscordChatExporter.Core.Exporting;
 using PowerKit;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class SelfContainedSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_and_download_all_referenced_assets()
     {
         // Arrange

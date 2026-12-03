@@ -4,13 +4,12 @@ using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
 using PowerKit.Extensions;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class HtmlForwardSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_forwarded_message()
     {
         // Act

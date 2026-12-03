@@ -7,13 +7,12 @@ using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Exporting;
 using DiscordChatExporter.Core.Exporting.Partitioning;
 using PowerKit;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class PartitioningSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_with_partitioning_based_on_message_count()
     {
         // Arrange
@@ -34,7 +33,7 @@ public class PartitioningSpecs
         Directory.EnumerateFiles(dir.Path, "output*").Should().HaveCount(3);
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_with_partitioning_based_on_file_size()
     {
         // Arrange

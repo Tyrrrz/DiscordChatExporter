@@ -4,13 +4,12 @@ using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
 using PowerKit.Extensions;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class HtmlMarkdownSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_timestamp_marker()
     {
         // Act
@@ -32,7 +31,7 @@ public class HtmlMarkdownSpecs
             .Contain("Sunday, February 12, 2023 1:36 PM");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_timestamp_marker_in_the_short_format()
     {
         // Act
@@ -49,7 +48,7 @@ public class HtmlMarkdownSpecs
             .Contain("Sunday, February 12, 2023 1:36 PM");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_timestamp_marker_in_the_long_format()
     {
         // Act
@@ -66,7 +65,7 @@ public class HtmlMarkdownSpecs
             .Contain("Sunday, February 12, 2023 1:36 PM");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_timestamp_marker_in_the_short_date_format()
     {
         // Act
@@ -83,7 +82,7 @@ public class HtmlMarkdownSpecs
             .Contain("Sunday, February 12, 2023 1:36 PM");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_timestamp_marker_in_the_long_date_format()
     {
         // Act
@@ -105,7 +104,7 @@ public class HtmlMarkdownSpecs
             .Contain("Sunday, February 12, 2023 1:36 PM");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_timestamp_marker_in_the_full_format()
     {
         // Act
@@ -127,7 +126,7 @@ public class HtmlMarkdownSpecs
             .Contain("Sunday, February 12, 2023 1:36 PM");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_timestamp_marker_in_the_full_long_format()
     {
         // Act
@@ -149,7 +148,7 @@ public class HtmlMarkdownSpecs
             .Contain("Sunday, February 12, 2023 1:36 PM");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_timestamp_marker_in_the_relative_format()
     {
         // Act
@@ -171,7 +170,7 @@ public class HtmlMarkdownSpecs
             .Contain("Sunday, February 12, 2023 1:36 PM");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_an_invalid_timestamp_marker()
     {
         // Act

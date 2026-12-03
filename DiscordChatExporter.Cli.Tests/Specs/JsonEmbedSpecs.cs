@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class JsonEmbedSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_rich_embed()
     {
         // Act

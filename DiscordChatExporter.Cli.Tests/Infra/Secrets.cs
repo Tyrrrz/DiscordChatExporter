@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using Microsoft.Extensions.Configuration;
 
 namespace DiscordChatExporter.Cli.Tests.Infra;
@@ -7,7 +6,7 @@ namespace DiscordChatExporter.Cli.Tests.Infra;
 internal static class Secrets
 {
     private static readonly IConfigurationRoot Configuration = new ConfigurationBuilder()
-        .AddUserSecrets(Assembly.GetExecutingAssembly())
+        .AddUserSecrets(System.Reflection.Assembly.GetExecutingAssembly())
         .AddEnvironmentVariables()
         .Build();
 

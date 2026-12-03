@@ -10,13 +10,12 @@ using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
 using DiscordChatExporter.Core.Exporting;
 using PowerKit;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class DateRangeSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_sent_after_the_specified_date()
     {
         // Arrange
@@ -61,7 +60,7 @@ public class DateRangeSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_reverse_export_to_only_include_messages_sent_after_the_specified_date()
     {
         // Arrange
@@ -108,7 +107,7 @@ public class DateRangeSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_sent_before_the_specified_date()
     {
         // Arrange
@@ -151,7 +150,7 @@ public class DateRangeSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_only_include_messages_sent_between_the_specified_dates()
     {
         // Arrange
@@ -197,7 +196,7 @@ public class DateRangeSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_filter_the_export_to_not_include_any_messages()
     {
         // Arrange

@@ -9,13 +9,12 @@ using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Cli.Tests.Utils;
 using DiscordChatExporter.Core.Exporting;
 using PowerKit;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class HtmlContentSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_in_the_HTML_format()
     {
         // Act
@@ -51,7 +50,7 @@ public class HtmlContentSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_in_the_HTML_format_in_the_reverse_order()
     {
         // Arrange

@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class JsonStickerSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_PNG_sticker()
     {
         // Act
@@ -31,7 +30,7 @@ public class JsonStickerSpecs
             .StartWith("https://cdn.discordapp.com/stickers/904215665597120572.png");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_Lottie_sticker()
     {
         // Act

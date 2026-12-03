@@ -1,13 +1,12 @@
 using System.Threading.Tasks;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class PlainTextContentSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_in_the_TXT_format()
     {
         // Act

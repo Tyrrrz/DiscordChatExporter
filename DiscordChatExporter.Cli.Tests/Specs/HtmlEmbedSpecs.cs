@@ -6,13 +6,12 @@ using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
 using PowerKit.Extensions;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class HtmlEmbedSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_rich_embed()
     {
         // Act
@@ -39,7 +38,7 @@ public class HtmlEmbedSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_an_image_embed()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/537
@@ -60,7 +59,7 @@ public class HtmlEmbedSpecs
             .ContainSingle();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_an_image_embed_and_the_text_is_hidden_if_it_only_contains_the_image_link()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/682
@@ -76,7 +75,7 @@ public class HtmlEmbedSpecs
         content.Should().BeNullOrEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_video_embed()
     {
         // Act
@@ -100,7 +99,7 @@ public class HtmlEmbedSpecs
             .ContainSingle();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_GIFV_embed()
     {
         // Act
@@ -119,7 +118,7 @@ public class HtmlEmbedSpecs
             .ContainSingle();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_GIFV_embed_and_the_text_is_hidden_if_it_only_contains_the_video_link()
     {
         // Act
@@ -133,7 +132,7 @@ public class HtmlEmbedSpecs
         content.Should().BeNullOrEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_Spotify_track_embed()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/657
@@ -149,7 +148,8 @@ public class HtmlEmbedSpecs
         iframeUrl.Should().StartWith("https://open.spotify.com/embed/track/1LHZMWefF9502NPfArRfvP");
     }
 
-    [Fact(Skip = "Twitch does not allow embeds from inside local HTML files")]
+    [Test]
+    [Skip("Twitch does not allow embeds from inside local HTML files")]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_Twitch_clip_embed()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/1196
@@ -169,7 +169,7 @@ public class HtmlEmbedSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_YouTube_video_embed()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/570
@@ -191,7 +191,7 @@ public class HtmlEmbedSpecs
         youtubeThumbnailSrc.Should().NotBeNull();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_Twitter_post_embed_that_includes_multiple_images()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/695
@@ -247,7 +247,7 @@ public class HtmlEmbedSpecs
         message.QuerySelectorAll(".chatlog__embed").Should().ContainSingle();
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_guild_invite()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/649
@@ -262,7 +262,7 @@ public class HtmlEmbedSpecs
         message.Text().Should().Contain("DiscordChatExporter Test Server");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_an_embed_that_has_unsafe_links_and_they_are_not_rendered_as_links()
     {
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/1575

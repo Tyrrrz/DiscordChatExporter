@@ -55,7 +55,7 @@ jobs:
     if: ${{ github.event_name != 'pull_request' }}
 
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     permissions:
       contents: read
@@ -70,20 +70,25 @@ jobs:
       - name: Run tests
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          TUNIT_DISABLE_GITHUB_REPORTER: true
         run: >
           dotnet test
           -p:CSharpier_Bypass=true
           --configuration Release
-          --logger "GitHubActions;summary.includePassedTests=true;summary.includeSkippedTests=true"
-          --collect:"XPlat Code Coverage"
-          --
-          RunConfiguration.CollectSourceInformation=true
-          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+          --results-directory-layout per-module
+          --report-github
+          --report-github-summary-include-passed false
+          --report-github-summary-include-skipped false
+          --coverage
+          --coverage-output-format cobertura
+          --coverage-output coverage.cobertura.xml
 
       - name: Upload coverage
+        if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          directory: TestResults
 
   pack:
     strategy:

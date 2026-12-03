@@ -8,13 +8,12 @@ using DiscordChatExporter.Cli.Commands;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Exporting;
 using PowerKit;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class JsonContentSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_in_the_JSON_format()
     {
         // Act
@@ -50,7 +49,7 @@ public class JsonContentSpecs
             );
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_in_the_JSON_format_in_the_reverse_order()
     {
         // Arrange

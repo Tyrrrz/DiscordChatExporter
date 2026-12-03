@@ -3,13 +3,12 @@ using System.Threading.Tasks;
 using AwesomeAssertions;
 using DiscordChatExporter.Cli.Tests.Infra;
 using DiscordChatExporter.Core.Discord;
-using Xunit;
 
 namespace DiscordChatExporter.Cli.Tests.Specs;
 
 public class JsonMentionSpecs
 {
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_user_mention()
     {
         // Act
@@ -29,7 +28,7 @@ public class JsonMentionSpecs
             .Contain("128178626683338752");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_text_channel_mention()
     {
         // Act
@@ -46,7 +45,7 @@ public class JsonMentionSpecs
             .Be("Text channel mention: #mention-tests");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_voice_channel_mention()
     {
         // Act
@@ -63,7 +62,7 @@ public class JsonMentionSpecs
             .Be("Voice channel mention: #general [voice]");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_role_mention()
     {
         // Act
@@ -76,7 +75,7 @@ public class JsonMentionSpecs
         message.GetProperty("content").GetString().Should().Be("Role mention: @Role 1");
     }
 
-    [Fact]
+    [Test]
     public async Task I_can_export_a_channel_that_contains_a_message_with_a_thread_mention()
     {
         // Act

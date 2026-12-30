@@ -122,7 +122,22 @@ public partial class DashboardViewModel : ViewModelBase
             AvailableChannels = null;
             SelectedChannels.Clear();
 
-            _discord = new DiscordClient(token, _settingsService.RateLimitPreference);
+            _discord = new DiscordClient(
+                token,
+                _settingsService.RateLimitPreference,
+                new DiscordRequestOptions
+                {
+                    UserAgent = _settingsService.UserAgent,
+                    SuperProperties = _settingsService.SuperProperties,
+                    DiscordLocale = _settingsService.DiscordLocale,
+                    Referer = _settingsService.Referer,
+                    MinRequestDelayMs = _settingsService.MinRequestDelayMs,
+                    MaxRequestDelayMs = _settingsService.MaxRequestDelayMs,
+                    DeferAssetDownloads = _settingsService.DeferAssetDownloads,
+                    ResolveMembers = _settingsService.ResolveMembers,
+                    ResolveThreadStarterMessages = _settingsService.ResolveThreadStarterMessages,
+                }
+            );
             _settingsService.LastToken = token;
 
             var guilds = await _discord.GetUserGuildsAsync();

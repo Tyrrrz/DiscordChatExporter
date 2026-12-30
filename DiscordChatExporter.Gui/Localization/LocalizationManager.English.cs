@@ -67,6 +67,36 @@ public partial class LocalizationManager
             [nameof(NormalizeToUtcTooltip)] = "Normalize all timestamps to UTC+0",
             [nameof(ParallelLimitLabel)] = "Parallel limit",
             [nameof(ParallelLimitTooltip)] = "How many channels can be exported at the same time",
+            [nameof(RequestHardeningHeader)] = "Request Headers & Pacing",
+            [nameof(HeaderPresetLabel)] = "Header preset",
+            [nameof(HeaderPresetTooltip)] =
+                "Select a browser header preset to pre-fill User-Agent, Referer, and X-Discord-Locale",
+            [nameof(UserAgentLabel)] = "User-Agent",
+            [nameof(UserAgentTooltip)] =
+                "Custom User-Agent header sent with API and media requests",
+            [nameof(SuperPropertiesLabel)] = "X-Super-Properties",
+            [nameof(SuperPropertiesTooltip)] =
+                "Optional user-supplied X-Super-Properties header sent with user-token API requests",
+            [nameof(DiscordLocaleLabel)] = "X-Discord-Locale",
+            [nameof(DiscordLocaleTooltip)] =
+                "Optional X-Discord-Locale header sent with user-token API requests (e.g., en-US)",
+            [nameof(RefererLabel)] = "Referer",
+            [nameof(RefererTooltip)] = "Optional Referer header sent with API and media requests",
+            [nameof(MinRequestDelayLabel)] = "Min request delay (ms)",
+            [nameof(MinRequestDelayTooltip)] =
+                "Minimum delay in milliseconds between consecutive API and media requests",
+            [nameof(MaxRequestDelayLabel)] = "Max request delay (ms)",
+            [nameof(MaxRequestDelayTooltip)] =
+                "Maximum delay in milliseconds between consecutive requests. A random value between min and max adds jitter.",
+            [nameof(DeferAssetDownloadsLabel)] = "Defer & shuffle media",
+            [nameof(DeferAssetDownloadsTooltip)] =
+                "Download assets after message fetching finishes, in shuffled order with request pacing",
+            [nameof(ResolveMembersLabel)] = "Resolve member profiles",
+            [nameof(ResolveMembersTooltip)] =
+                "Fetch per-user guild member and profile info (disable to reduce request bursts)",
+            [nameof(ResolveThreadStartersLabel)] = "Resolve thread starters",
+            [nameof(ResolveThreadStartersTooltip)] =
+                "Fetch full contents of thread starter messages (disable to reduce request bursts)",
             // Export Setup
             [nameof(ChannelsSelectedText)] = "channels selected",
             [nameof(OutputPathLabel)] = "Output path",

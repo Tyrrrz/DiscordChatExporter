@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using AsyncKeyedLock;
+using DiscordChatExporter.Core.Discord;
 using DiscordChatExporter.Core.Utils;
 using PowerKit.Extensions;
 
@@ -20,8 +21,12 @@ internal partial class ExportAssetDownloader(string workingDirPath, bool reuse)
     // File paths of the previously downloaded assets
     private readonly Dictionary<string, string> _previousPathsByUrl = new(StringComparer.Ordinal);
 
+    public string GetTargetFilePath(string url) =>
+        Path.Combine(workingDirPath, GetFileNameFromUrl(url));
+
     public async ValueTask<string> DownloadAsync(
         string url,
+        DiscordRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -69,9 +74,12 @@ internal partial class ExportAssetDownloader(string workingDirPath, bool reuse)
         await Http.ResiliencePipeline.ExecuteAsync(
             async innerCancellationToken =>
             {
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                requestOptions?.ApplyTo(request, includeDiscordHeaders: false);
+
                 // Download the file
-                using var response = await Http.Client.GetAsync(
-                    url,
+                using var response = await Http.Client.SendAsync(
+                    request,
                     HttpCompletionOption.ResponseHeadersRead,
                     innerCancellationToken
                 );

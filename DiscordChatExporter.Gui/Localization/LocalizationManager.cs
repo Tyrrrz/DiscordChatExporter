@@ -108,6 +108,27 @@ public partial class LocalizationManager
     public string NormalizeToUtcTooltip => Get();
     public string ParallelLimitLabel => Get();
     public string ParallelLimitTooltip => Get();
+    public string RequestHardeningHeader => Get();
+    public string HeaderPresetLabel => Get();
+    public string HeaderPresetTooltip => Get();
+    public string UserAgentLabel => Get();
+    public string UserAgentTooltip => Get();
+    public string SuperPropertiesLabel => Get();
+    public string SuperPropertiesTooltip => Get();
+    public string DiscordLocaleLabel => Get();
+    public string DiscordLocaleTooltip => Get();
+    public string RefererLabel => Get();
+    public string RefererTooltip => Get();
+    public string MinRequestDelayLabel => Get();
+    public string MinRequestDelayTooltip => Get();
+    public string MaxRequestDelayLabel => Get();
+    public string MaxRequestDelayTooltip => Get();
+    public string DeferAssetDownloadsLabel => Get();
+    public string DeferAssetDownloadsTooltip => Get();
+    public string ResolveMembersLabel => Get();
+    public string ResolveMembersTooltip => Get();
+    public string ResolveThreadStartersLabel => Get();
+    public string ResolveThreadStartersTooltip => Get();
 
     // ---- Export Setup ----
 

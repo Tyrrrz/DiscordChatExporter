@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converters="clr-namespace:DiscordChatExporter.Gui.Converters"
     xmlns:dialogs="clr-namespace:DiscordChatExporter.Gui.ViewModels.Dialogs"
-    Width="380"
+    Width="420"
     x:DataType="dialogs:SettingsViewModel"
 >
     <Grid RowDefinitions="Auto,*,Auto">
@@ -194,6 +194,169 @@
                                 Value="{Binding ParallelLimit}"
                             />
                         </StackPanel>
+                    </DockPanel>
+
+                    <Separator Margin="0,4" />
+
+                    <TextBlock
+                        FontWeight="SemiBold"
+                        Text="{Binding LocalizationManager.RequestHardeningHeader}"
+                    />
+
+                    <!--  Header preset  -->
+                    <DockPanel
+                        LastChildFill="False"
+                        ToolTip.Tip="{Binding LocalizationManager.HeaderPresetTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.HeaderPresetLabel}"
+                        />
+                        <ComboBox
+                            Width="180"
+                            DockPanel.Dock="Right"
+                            ItemsSource="{Binding AvailableHeaderPresets}"
+                            SelectedItem="{Binding HeaderPreset}"
+                        />
+                    </DockPanel>
+
+                    <!--  User-Agent  -->
+                    <StackPanel
+                        Spacing="4"
+                        ToolTip.Tip="{Binding LocalizationManager.UserAgentTooltip}"
+                    >
+                        <TextBlock Text="{Binding LocalizationManager.UserAgentLabel}" />
+                        <TextBox
+                            PlaceholderText="Optional User-Agent header"
+                            Text="{Binding UserAgent}"
+                        />
+                    </StackPanel>
+
+                    <!--  X-Super-Properties  -->
+                    <StackPanel
+                        Spacing="4"
+                        ToolTip.Tip="{Binding LocalizationManager.SuperPropertiesTooltip}"
+                    >
+                        <TextBlock Text="{Binding LocalizationManager.SuperPropertiesLabel}" />
+                        <TextBox
+                            PlaceholderText="Optional base64 header value"
+                            Text="{Binding SuperProperties}"
+                        />
+                    </StackPanel>
+
+                    <!--  X-Discord-Locale  -->
+                    <DockPanel
+                        LastChildFill="False"
+                        ToolTip.Tip="{Binding LocalizationManager.DiscordLocaleTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.DiscordLocaleLabel}"
+                        />
+                        <TextBox
+                            Width="180"
+                            DockPanel.Dock="Right"
+                            PlaceholderText="e.g., en-US"
+                            Text="{Binding DiscordLocale}"
+                        />
+                    </DockPanel>
+
+                    <!--  Referer  -->
+                    <StackPanel
+                        Spacing="4"
+                        ToolTip.Tip="{Binding LocalizationManager.RefererTooltip}"
+                    >
+                        <TextBlock Text="{Binding LocalizationManager.RefererLabel}" />
+                        <TextBox
+                            PlaceholderText="e.g., https://discord.com/channels/@me"
+                            Text="{Binding Referer}"
+                        />
+                    </StackPanel>
+
+                    <!--  Min request delay  -->
+                    <DockPanel
+                        LastChildFill="False"
+                        ToolTip.Tip="{Binding LocalizationManager.MinRequestDelayTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.MinRequestDelayLabel}"
+                        />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding MinRequestDelayMs}" />
+                            <Slider
+                                Width="150"
+                                IsSnapToTickEnabled="True"
+                                Maximum="5000"
+                                Minimum="0"
+                                TickFrequency="50"
+                                Value="{Binding MinRequestDelayMs}"
+                            />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!--  Max request delay  -->
+                    <DockPanel
+                        LastChildFill="False"
+                        ToolTip.Tip="{Binding LocalizationManager.MaxRequestDelayTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.MaxRequestDelayLabel}"
+                        />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding MaxRequestDelayMs}" />
+                            <Slider
+                                Width="150"
+                                IsSnapToTickEnabled="True"
+                                Maximum="10000"
+                                Minimum="0"
+                                TickFrequency="50"
+                                Value="{Binding MaxRequestDelayMs}"
+                            />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!--  Defer & shuffle media  -->
+                    <DockPanel
+                        LastChildFill="False"
+                        ToolTip.Tip="{Binding LocalizationManager.DeferAssetDownloadsTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.DeferAssetDownloadsLabel}"
+                        />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding DeferAssetDownloads}"
+                        />
+                    </DockPanel>
+
+                    <!--  Resolve member profiles  -->
+                    <DockPanel
+                        LastChildFill="False"
+                        ToolTip.Tip="{Binding LocalizationManager.ResolveMembersTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.ResolveMembersLabel}"
+                        />
+                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ResolveMembers}" />
+                    </DockPanel>
+
+                    <!--  Resolve thread starters  -->
+                    <DockPanel
+                        LastChildFill="False"
+                        ToolTip.Tip="{Binding LocalizationManager.ResolveThreadStartersTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.ResolveThreadStartersLabel}"
+                        />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ResolveThreadStarterMessages}"
+                        />
                     </DockPanel>
                 </StackPanel>
             </ScrollViewer>

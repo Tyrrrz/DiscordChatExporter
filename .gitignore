@@ -1,6 +1,7 @@
 # User-specific files
 .vs/
 .idea/
+.vscode/
 *.suo
 *.user
 

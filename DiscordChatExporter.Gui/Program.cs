@@ -9,7 +9,8 @@ public static class Program
 {
     private static Assembly Assembly { get; } = Assembly.GetExecutingAssembly();
 
-    public static string Name { get; } = Assembly.GetName().Name ?? "DiscordChatExporter";
+    public static string Name { get; } =
+        Assembly.GetName().Name ?? "DiscordChatExporter AntiEvasion";
 
     public static Version Version { get; } = Assembly.GetName().Version ?? new Version(0, 0, 0);
 
@@ -17,7 +18,7 @@ public static class Program
 
     public static bool IsDevelopmentBuild { get; } = Version.Major is <= 0 or >= 999;
 
-    public static string ProjectUrl { get; } = "https://github.com/Tyrrrz/DiscordChatExporter";
+    public static string ProjectUrl { get; } = "https://github.com/tecona-yen/DiscordChatExporter";
 
     public static string ProjectReleasesUrl { get; } = $"{ProjectUrl}/releases";
 

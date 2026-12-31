@@ -76,10 +76,14 @@ public partial class LocalizationManager
     public string SettingsTooltip => Get();
     public string LastMessageSentTooltip => Get();
     public string TokenPlaceholderText => Get();
+    public string SavedAccountsPlaceholder => Get();
+    public string SavedAccountsTooltip => Get();
+    public string RemoveSavedAccountTooltip => Get();
 
     // Token instructions (personal account)
     public string TokenPersonalHeader => Get();
     public string TokenPersonalTosWarning => Get();
+    public string Edition => Get();
     public string TokenPersonalInstructions => Get();
 
     // Token instructions (bot)

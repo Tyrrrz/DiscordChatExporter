@@ -1,0 +1,179 @@
+<UserControl
+    x:Class="DiscordChatExporter.Gui.Views.Dialogs.ExportProgressView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:DiscordChatExporter.Gui.ViewModels.Dialogs"
+    Width="720"
+    MaxHeight="620"
+    x:DataType="dialogs:ExportProgressViewModel"
+>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <!--  Header  -->
+        <StackPanel Grid.Row="0" Margin="16,16,16,8" Spacing="4">
+            <TextBlock FontSize="19" FontWeight="Light" Text="{Binding Title}" />
+            <TextBlock FontSize="12" Opacity="0.8" Text="{Binding StatusSummary}" />
+        </StackPanel>
+
+        <!--  Live telemetry counters  -->
+        <Border
+            Grid.Row="1"
+            Padding="16,10"
+            BorderBrush="{DynamicResource MaterialDividerBrush}"
+            BorderThickness="0,1"
+        >
+            <UniformGrid Columns="5">
+                <StackPanel Margin="0,0,8,0" Spacing="2">
+                    <TextBlock FontSize="11" Opacity="0.7" Text="Requests" />
+                    <TextBlock
+                        FontFamily="Consolas,Menlo,monospace"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Text="{Binding RequestsText}"
+                        TextTrimming="CharacterEllipsis"
+                    />
+                </StackPanel>
+                <StackPanel Margin="0,0,8,0" Spacing="2">
+                    <TextBlock FontSize="11" Opacity="0.7" Text="Bytes Saved" />
+                    <TextBlock
+                        FontFamily="Consolas,Menlo,monospace"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Text="{Binding BytesSavedText}"
+                    />
+                </StackPanel>
+                <StackPanel Margin="0,0,8,0" Spacing="2">
+                    <TextBlock FontSize="11" Opacity="0.7" Text="Bytes Sent" />
+                    <TextBlock
+                        FontFamily="Consolas,Menlo,monospace"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Text="{Binding BytesSentText}"
+                    />
+                </StackPanel>
+                <StackPanel Margin="0,0,8,0" Spacing="2">
+                    <TextBlock FontSize="11" Opacity="0.7" Text="Bytes Received" />
+                    <TextBlock
+                        FontFamily="Consolas,Menlo,monospace"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Text="{Binding BytesReceivedText}"
+                    />
+                </StackPanel>
+                <StackPanel Spacing="2">
+                    <TextBlock FontSize="11" Opacity="0.7" Text="Rate-Limit Waits" />
+                    <TextBlock
+                        FontFamily="Consolas,Menlo,monospace"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Text="{Binding RateLimitWaitsText}"
+                    />
+                </StackPanel>
+            </UniformGrid>
+        </Border>
+
+        <!--  CLI-style per-channel progress bars  -->
+        <Border
+            Grid.Row="2"
+            MaxHeight="180"
+            Padding="16,8"
+            BorderBrush="{DynamicResource MaterialDividerBrush}"
+            BorderThickness="0,0,0,1"
+        >
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto"
+            >
+                <ItemsControl ItemsSource="{Binding Channels}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="dialogs:ExportProgressChannelItem">
+                            <Grid Margin="0,2" ColumnDefinitions="180,*,48,72">
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Margin="0,0,8,0"
+                                    FontFamily="Consolas,Menlo,monospace"
+                                    FontSize="12"
+                                    Text="{Binding Name}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding Name}"
+                                />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    FontFamily="Consolas,Menlo,monospace"
+                                    FontSize="12"
+                                    Foreground="#F9A825"
+                                    Text="{Binding ProgressBarText}"
+                                />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    HorizontalAlignment="Right"
+                                    FontFamily="Consolas,Menlo,monospace"
+                                    FontSize="12"
+                                    Text="{Binding ProgressText}"
+                                />
+                                <TextBlock
+                                    Grid.Column="3"
+                                    Margin="8,0,0,0"
+                                    FontFamily="Consolas,Menlo,monospace"
+                                    FontSize="11"
+                                    Opacity="0.75"
+                                    Text="{Binding Status}"
+                                    TextTrimming="CharacterEllipsis"
+                                />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!--  Live debug log output  -->
+        <Grid Grid.Row="3" Margin="16,10,16,8" RowDefinitions="Auto,*">
+            <TextBlock
+                Grid.Row="0"
+                Margin="0,0,0,4"
+                FontSize="11"
+                Opacity="0.7"
+                Text="Debug Output"
+            />
+            <TextBox
+                x:Name="LogTextBox"
+                Grid.Row="1"
+                MinHeight="160"
+                MaxHeight="240"
+                AcceptsReturn="True"
+                FontFamily="Consolas,Menlo,monospace"
+                FontSize="11"
+                IsReadOnly="True"
+                ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                Text="{Binding LogText}"
+                TextWrapping="NoWrap"
+            />
+        </Grid>
+
+        <!--  Actions  -->
+        <DockPanel Grid.Row="4" Margin="16,8,16,16" LastChildFill="False">
+            <Button
+                Command="{Binding CopyLogCommand}"
+                Content="COPY LOG"
+                DockPanel.Dock="Left"
+                Theme="{DynamicResource MaterialOutlineButton}"
+            />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    Command="{Binding CancelExportCommand}"
+                    Content="CANCEL"
+                    IsVisible="{Binding IsRunning}"
+                    Theme="{DynamicResource MaterialOutlineButton}"
+                />
+                <Button
+                    Command="{Binding CloseDialogCommand}"
+                    Content="CLOSE"
+                    IsDefault="True"
+                    IsEnabled="{Binding !IsRunning}"
+                    Theme="{DynamicResource MaterialOutlineButton}"
+                />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

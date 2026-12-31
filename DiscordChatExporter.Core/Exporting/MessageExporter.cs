@@ -10,8 +10,23 @@ internal partial class MessageExporter(ExportContext context) : IAsyncDisposable
 {
     private int _partitionIndex;
     private MessageWriter? _writer;
+    private long _lastWriterBytes;
 
     public long MessagesExported { get; private set; }
+
+    private void FlushSavedBytes()
+    {
+        if (_writer is null)
+            return;
+
+        var current = _writer.BytesWritten;
+        var delta = current - _lastWriterBytes;
+        if (delta > 0)
+        {
+            _lastWriterBytes = current;
+            context.Discord.Telemetry?.RecordBytesSaved(delta);
+        }
+    }
 
     private async ValueTask<MessageWriter> InitializeWriterAsync(
         CancellationToken cancellationToken = default
@@ -40,7 +55,11 @@ internal partial class MessageExporter(ExportContext context) : IAsyncDisposable
         var writer = CreateMessageWriter(filePath, context.Request.Format, context);
         await writer.WritePreambleAsync(cancellationToken);
 
-        return _writer = writer;
+        _lastWriterBytes = 0;
+        _writer = writer;
+        FlushSavedBytes();
+
+        return _writer;
     }
 
     private async ValueTask UninitializeWriterAsync(CancellationToken cancellationToken = default)
@@ -50,12 +69,14 @@ internal partial class MessageExporter(ExportContext context) : IAsyncDisposable
             try
             {
                 await _writer.WritePostambleAsync(cancellationToken);
+                FlushSavedBytes();
             }
             // Writer must be disposed, even if it fails to write the postamble
             finally
             {
                 await _writer.DisposeAsync();
                 _writer = null;
+                _lastWriterBytes = 0;
             }
         }
     }
@@ -68,6 +89,7 @@ internal partial class MessageExporter(ExportContext context) : IAsyncDisposable
         var writer = await InitializeWriterAsync(cancellationToken);
         await writer.WriteMessageAsync(message, cancellationToken);
         MessagesExported++;
+        FlushSavedBytes();
     }
 
     public async ValueTask DisposeAsync()

@@ -7,6 +7,7 @@
     xmlns:converters="clr-namespace:DiscordChatExporter.Gui.Converters"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:materialStyles="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
+    xmlns:models="clr-namespace:DiscordChatExporter.Gui.Models"
     x:Name="UserControl"
     x:DataType="components:DashboardViewModel"
     Loaded="UserControl_OnLoaded"
@@ -72,6 +73,88 @@
                     ToolTip.Tip="{Binding LocalizationManager.SettingsTooltip}"
                 >
                     <materialIcons:MaterialIcon Width="24" Height="24" Kind="Settings" />
+                </Button>
+            </Grid>
+
+            <!--  Saved accounts selector  -->
+            <Grid
+                Margin="12,0,8,10"
+                ColumnDefinitions="*,Auto"
+                IsVisible="{Binding !!SavedAccounts.Count}"
+            >
+                <materialStyles:Card Grid.Column="0">
+                    <ComboBox
+                        Padding="8,4"
+                        HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding SavedAccounts}"
+                        PlaceholderText="{Binding LocalizationManager.SavedAccountsPlaceholder}"
+                        SelectedItem="{Binding SelectedSavedAccount}"
+                        ToolTip.Tip="{Binding LocalizationManager.SavedAccountsTooltip}"
+                    >
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:SavedAccount">
+                                <StackPanel
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                >
+                                    <Border
+                                        Width="22"
+                                        Height="22"
+                                        ClipToBounds="True"
+                                        CornerRadius="11"
+                                    >
+                                        <Panel>
+                                            <Image
+                                                IsVisible="{Binding HasAvatar}"
+                                                Source="{Binding AvatarBitmap}"
+                                                Stretch="UniformToFill"
+                                            />
+                                            <materialIcons:MaterialIcon
+                                                Width="20"
+                                                Height="20"
+                                                IsVisible="{Binding !HasAvatar}"
+                                                Kind="AccountCircle"
+                                            />
+                                        </Panel>
+                                    </Border>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="13"
+                                        Text="{Binding Label}"
+                                        TextTrimming="CharacterEllipsis"
+                                    />
+                                    <Border
+                                        Padding="4,1"
+                                        VerticalAlignment="Center"
+                                        Background="{DynamicResource PrimaryHueMidBrush}"
+                                        CornerRadius="3"
+                                        IsVisible="{Binding IsBot}"
+                                    >
+                                        <TextBlock
+                                            FontSize="9"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource PrimaryHueMidForegroundBrush}"
+                                            Text="BOT"
+                                        />
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </materialStyles:Card>
+
+                <Button
+                    Grid.Column="1"
+                    Margin="8,0,0,0"
+                    Padding="8"
+                    VerticalAlignment="Center"
+                    Command="{Binding RemoveSavedAccountCommand}"
+                    Foreground="{DynamicResource MaterialDarkForegroundBrush}"
+                    Theme="{DynamicResource MaterialFlatButton}"
+                    ToolTip.Tip="{Binding LocalizationManager.RemoveSavedAccountTooltip}"
+                >
+                    <materialIcons:MaterialIcon Width="20" Height="20" Kind="DeleteOutline" />
                 </Button>
             </Grid>
 
@@ -262,6 +345,15 @@
                             LineHeight="23"
                             TextWrapping="Wrap"
                         />
+                        <TextBlock>
+                            <Run Text="" />
+                            <Run
+                                FontSize="14"
+                                FontWeight="Light"
+                                Foreground="Red"
+                                Text="{Binding LocalizationManager.Edition}"
+                            />
+                        </TextBlock>
 
                         <TextBlock
                             FontSize="14"

@@ -12,10 +12,17 @@ public partial class LocalizationManager
             [nameof(SettingsTooltip)] = "Settings",
             [nameof(LastMessageSentTooltip)] = "Last message sent:",
             [nameof(TokenPlaceholderText)] = "Token",
-            // Token instructions (personal account)
+            [nameof(SavedAccountsPlaceholder)] = "Select a saved account...",
+            [nameof(SavedAccountsTooltip)] =
+                "Saved accounts (tokens are encrypted locally when 'Persist token' is enabled)",
+            [nameof(RemoveSavedAccountTooltip)] = "Remove selected saved account",
+
             [nameof(TokenPersonalHeader)] = "To get the token for your personal account:",
             [nameof(TokenPersonalTosWarning)] =
                 "*  Automating user accounts is technically against TOS — **use at your own risk**!",
+            [nameof(Edition)] =
+                "However this version of discordchatexporter has been modified by TeconaYen \n to decrease the chance of your account being suspended while using the tool \n Please visit the settings to adjust requests and rate limits to avoid ToS violations",
+            // Token instructions (personal account)
             [nameof(TokenPersonalInstructions)] = """
                 1. Open Discord in your web browser and login
                 2. Open any server or direct message channel

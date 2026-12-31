@@ -164,7 +164,10 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
 
         if (Discord.RequestOptions.DeferAssetDownloads)
         {
-            _queuedAssetUrls.Add(url);
+            if (_queuedAssetUrls.Add(url))
+                Discord.Telemetry?.Log(
+                    $"MEDIA QUEUED ({_queuedAssetUrls.Count}): {Path.GetFileName(_assetDownloader.GetTargetFilePath(url))}"
+                );
             return FormatAssetPath(_assetDownloader.GetTargetFilePath(url));
         }
 
@@ -177,6 +180,7 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
             var filePath = await _assetDownloader.DownloadAsync(
                 url,
                 Discord.RequestOptions,
+                Discord.Telemetry,
                 cancellationToken
             );
 
@@ -203,6 +207,7 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
 
         // Download deferred assets in a shuffled order with optional pacing/jitter
         Random.Shared.Shuffle(urls);
+        Discord.Telemetry?.Log($"Downloading {urls.Length} deferred asset(s) in shuffled order...");
 
         foreach (var url in urls)
         {
@@ -217,12 +222,13 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
                 await _assetDownloader.DownloadAsync(
                     url,
                     Discord.RequestOptions,
+                    Discord.Telemetry,
                     cancellationToken
                 );
             }
             catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
             {
-                // Keep export resilient if an individual deferred asset fails to download
+                Discord.Telemetry?.Log($"MEDIA ERROR: {ex.Message}");
             }
         }
     }

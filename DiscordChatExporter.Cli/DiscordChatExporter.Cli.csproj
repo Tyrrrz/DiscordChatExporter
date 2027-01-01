@@ -18,4 +18,14 @@
   <ItemGroup>
     <ProjectReference Include="../DiscordChatExporter.Core/DiscordChatExporter.Core.csproj" />
   </ItemGroup>
+  <Target Name="PublishAll">
+    <ItemGroup>
+      <PublishProfiles Include="Properties\PublishProfiles\*.pubxml" />
+    </ItemGroup>
+    <MSBuild
+      Projects="$(MSBuildProjectFullPath)"
+      Targets="Publish"
+      Properties="PublishProfile=%(PublishProfiles.Filename)"
+    />
+  </Target>
 </Project>

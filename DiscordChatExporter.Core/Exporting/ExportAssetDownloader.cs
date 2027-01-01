@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using AsyncKeyedLock;
+using DiscordChatExporter.Core.Discord;
 using DiscordChatExporter.Core.Utils;
 using PowerKit.Extensions;
 
@@ -20,8 +21,13 @@ internal partial class ExportAssetDownloader(string workingDirPath, bool reuse)
     // File paths of the previously downloaded assets
     private readonly Dictionary<string, string> _previousPathsByUrl = new(StringComparer.Ordinal);
 
+    public string GetTargetFilePath(string url) =>
+        Path.Combine(workingDirPath, GetFileNameFromUrl(url));
+
     public async ValueTask<string> DownloadAsync(
         string url,
+        DiscordRequestOptions? requestOptions = null,
+        ExportTelemetry? telemetry = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -35,7 +41,10 @@ internal partial class ExportAssetDownloader(string workingDirPath, bool reuse)
 
         // Reuse existing files if we're allowed to
         if (reuse && File.Exists(filePath))
+        {
+            telemetry?.Log($"MEDIA REUSE {fileName}");
             return _previousPathsByUrl[url] = filePath;
+        }
 
         // Check for a file cached by the legacy naming scheme (5-char hash) and rename it
         // to the new naming scheme to preserve backwards compatibility with existing exports.
@@ -69,17 +78,45 @@ internal partial class ExportAssetDownloader(string workingDirPath, bool reuse)
         await Http.ResiliencePipeline.ExecuteAsync(
             async innerCancellationToken =>
             {
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                requestOptions?.ApplyTo(request, includeDiscordHeaders: false);
+
+                telemetry?.RecordRequest(isMedia: true, url.Length + 64);
+                telemetry?.Log($"MEDIA GET {fileName}");
+
                 // Download the file
-                using var response = await Http.Client.GetAsync(
-                    url,
+                using var response = await Http.Client.SendAsync(
+                    request,
                     HttpCompletionOption.ResponseHeadersRead,
                     innerCancellationToken
                 );
 
                 response.EnsureSuccessStatusCode();
 
+                await using var input = await response.Content.ReadAsStreamAsync(
+                    innerCancellationToken
+                );
                 await using var output = File.Create(filePath);
-                await response.Content.CopyToAsync(output, innerCancellationToken);
+
+                if (telemetry is null)
+                {
+                    await input.CopyToAsync(output, innerCancellationToken);
+                }
+                else
+                {
+                    var buffer = new byte[81920];
+                    int read;
+                    long total = 0;
+                    while ((read = await input.ReadAsync(buffer, innerCancellationToken)) > 0)
+                    {
+                        await output.WriteAsync(buffer.AsMemory(0, read), innerCancellationToken);
+                        total += read;
+                    }
+
+                    telemetry.RecordBytesReceived(total);
+                    telemetry.RecordBytesSaved(total);
+                    telemetry.Log($"MEDIA SAVED {fileName} ({ExportTelemetry.FormatBytes(total)})");
+                }
             },
             cancellationToken
         );

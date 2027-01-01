@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -19,20 +20,124 @@ namespace DiscordChatExporter.Core.Discord;
 
 public class DiscordClient(
     string token,
-    RateLimitPreference rateLimitPreference = RateLimitPreference.RespectAll
+    RateLimitPreference rateLimitPreference = RateLimitPreference.RespectAll,
+    DiscordRequestOptions? requestOptions = null
 )
 {
     private readonly Uri _baseUri = new("https://discord.com/api/v10/", UriKind.Absolute);
+    private readonly DiscordRequestOptions _requestOptions = requestOptions
+        ?? DiscordRequestOptions.Default;
+
+    private readonly SemaphoreSlim _pacingLock = new(1, 1);
+    private readonly ConcurrentDictionary<string, string> _routeToBucket = new(
+        StringComparer.Ordinal
+    );
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _bucketResetAt = new(
+        StringComparer.Ordinal
+    );
+    private readonly ConcurrentDictionary<
+        (Snowflake GuildId, Snowflake UserId),
+        Member?
+    > _memberCache = new();
+    private readonly ConcurrentDictionary<Snowflake, User?> _userCache = new();
+
+    private DateTimeOffset _globalResetAt = DateTimeOffset.MinValue;
+    private DateTimeOffset _nextPacedRequestAt = DateTimeOffset.MinValue;
     private TokenKind? _resolvedTokenKind;
+    private User? _currentUser;
+
+    public DiscordRequestOptions RequestOptions => _requestOptions;
+
+    public ExportTelemetry? Telemetry { get; set; }
+
+    private static long EstimateRequestBytes(HttpRequestMessage request)
+    {
+        long bytes =
+            request.Method.Method.Length + (request.RequestUri?.PathAndQuery.Length ?? 0) + 12;
+
+        foreach (var header in request.Headers)
+        {
+            bytes += header.Key.Length + 4;
+            foreach (var value in header.Value)
+                bytes += value.Length + 1;
+        }
+
+        return bytes;
+    }
+
+    private static string GetRouteKey(string url)
+    {
+        var queryIndex = url.IndexOf('?', StringComparison.Ordinal);
+        return queryIndex >= 0 ? url[..queryIndex] : url;
+    }
+
+    private async ValueTask WaitForRateLimitAndPacingAsync(
+        string routeKey,
+        TokenKind tokenKind,
+        CancellationToken cancellationToken
+    )
+    {
+        var waitUntil = DateTimeOffset.MinValue;
+
+        if (rateLimitPreference.IsRespectedFor(tokenKind))
+        {
+            var now = DateTimeOffset.UtcNow;
+
+            if (_globalResetAt > now && _globalResetAt > waitUntil)
+                waitUntil = _globalResetAt;
+
+            if (
+                _routeToBucket.TryGetValue(routeKey, out var bucket)
+                && _bucketResetAt.TryGetValue(bucket, out var bucketReset)
+                && bucketReset > now
+                && bucketReset > waitUntil
+            )
+            {
+                waitUntil = bucketReset;
+            }
+        }
+
+        var pacingDelay = _requestOptions.GetNextDelay();
+        if (pacingDelay > TimeSpan.Zero)
+        {
+            await _pacingLock.WaitAsync(cancellationToken);
+            try
+            {
+                var now = DateTimeOffset.UtcNow;
+                var candidate = waitUntil > now ? waitUntil : now;
+                var scheduled = _nextPacedRequestAt > candidate ? _nextPacedRequestAt : candidate;
+                _nextPacedRequestAt = scheduled + pacingDelay;
+                waitUntil = scheduled;
+            }
+            finally
+            {
+                _pacingLock.Release();
+            }
+        }
+
+        var remaining = waitUntil - DateTimeOffset.UtcNow;
+        if (remaining > TimeSpan.Zero)
+        {
+            Telemetry?.Log(
+                $"Pacing/rate-limit wait: {remaining.TotalMilliseconds:0} ms ({routeKey})"
+            );
+            await Task.Delay(remaining, cancellationToken);
+        }
+    }
 
     private async ValueTask<HttpResponseMessage> GetResponseAsync(
         string url,
         TokenKind tokenKind,
         CancellationToken cancellationToken = default
-    ) =>
-        await Http.ResponseResiliencePipeline.ExecuteAsync(
+    )
+    {
+        var routeKey = GetRouteKey(url);
+
+        return await Http.ResponseResiliencePipeline.ExecuteAsync(
             async innerCancellationToken =>
             {
+                await WaitForRateLimitAndPacingAsync(routeKey, tokenKind, innerCancellationToken);
+
                 using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(_baseUri, url));
 
                 // Don't validate because the token can have special characters
@@ -42,19 +147,41 @@ public class DiscordClient(
                     tokenKind == TokenKind.Bot ? $"Bot {token}" : token
                 );
 
+                _requestOptions.ApplyTo(
+                    request,
+                    includeDiscordHeaders: tokenKind == TokenKind.User
+                );
+
+                Telemetry?.RecordRequest(isMedia: false, EstimateRequestBytes(request));
+                Telemetry?.Log($"API GET {url}");
+
                 var response = await Http.Client.SendAsync(
                     request,
                     HttpCompletionOption.ResponseHeadersRead,
                     innerCancellationToken
                 );
 
-                // Discord has advisory rate limits (communicated via response headers), but they are typically
-                // way stricter than the actual rate limits enforced by the server.
-                // The user may choose to ignore the advisory rate limits and only retry on hard rate limits,
-                // if they want to prioritize speed over compliance (and safety of their account/bot).
-                // https://github.com/Tyrrrz/DiscordChatExporter/issues/1021
+                Telemetry?.Log(
+                    $"API {(int)response.StatusCode} {response.StatusCode} ({routeKey})"
+                );
+
+                Telemetry?.Log(
+                    $"API {(int)response.StatusCode} {response.StatusCode} ({routeKey})"
+                );
+
+                // Track Discord rate-limit buckets and global resets to avoid bursts across requests
                 if (rateLimitPreference.IsRespectedFor(tokenKind))
                 {
+                    var isGlobalLimit = string.Equals(
+                        response.Headers.TryGetValue("X-RateLimit-Global"),
+                        "true",
+                        StringComparison.OrdinalIgnoreCase
+                    );
+
+                    var bucket = response.Headers.TryGetValue("X-RateLimit-Bucket");
+                    if (!string.IsNullOrWhiteSpace(bucket))
+                        _routeToBucket[routeKey] = bucket;
+
                     var remainingRequestCount = response
                         .Headers.TryGetValue("X-RateLimit-Remaining")
                         ?.Pipe(s => int.ParseOrNull(s, CultureInfo.InvariantCulture));
@@ -64,22 +191,35 @@ public class DiscordClient(
                         ?.Pipe(s => double.ParseOrNull(s, CultureInfo.InvariantCulture))
                         ?.Pipe(TimeSpan.FromSeconds);
 
-                    // If this was the last request available before hitting the rate limit,
-                    // wait out the reset time so that future requests can succeed.
-                    // This may add an unnecessary delay in case the user doesn't intend to
-                    // make any more requests, but implementing a smarter solution would
-                    // require properly keeping track of Discord's global/per-route/per-resource
-                    // rate limits and that's just way too much effort.
-                    // https://discord.com/developers/docs/topics/rate-limits
-                    if (remainingRequestCount <= 0 && resetAfterDelay is not null)
+                    if (
+                        (
+                            remainingRequestCount <= 0
+                            || response.StatusCode == HttpStatusCode.TooManyRequests
+                        ) && resetAfterDelay is not null
+                    )
                     {
-                        var delay =
-                            // Adding a small buffer to the reset time reduces the chance of getting
-                            // rate limited again, because it allows for more requests to be released.
-                            (resetAfterDelay.Value + TimeSpan.FromSeconds(1))
-                                // Sometimes Discord returns an absurdly high value for the reset time, which
-                                // is not actually enforced by the server. So we cap it at a reasonable value.
-                                .Clamp(TimeSpan.Zero, TimeSpan.FromSeconds(60));
+                        var jitter = TimeSpan.FromMilliseconds(Random.Shared.Next(250, 1250));
+                        var delay = (resetAfterDelay.Value + jitter).Clamp(
+                            TimeSpan.Zero,
+                            TimeSpan.FromSeconds(60)
+                        );
+
+                        var resetAt = DateTimeOffset.UtcNow + delay;
+
+                        if (isGlobalLimit)
+                        {
+                            if (resetAt > _globalResetAt)
+                                _globalResetAt = resetAt;
+                        }
+                        else if (!string.IsNullOrWhiteSpace(bucket))
+                        {
+                            _bucketResetAt[bucket] = resetAt;
+                        }
+
+                        Telemetry?.RecordRateLimitWait();
+                        Telemetry?.Log(
+                            $"Rate-limit pause ({(isGlobalLimit ? "global" : $"bucket {bucket ?? "unknown"}")}): {delay.TotalSeconds:0.0}s"
+                        );
 
                         await Task.Delay(delay, innerCancellationToken);
                     }
@@ -89,6 +229,7 @@ public class DiscordClient(
             },
             cancellationToken
         );
+    }
 
     private async ValueTask<TokenKind> ResolveTokenKindAsync(
         CancellationToken cancellationToken = default
@@ -105,7 +246,14 @@ public class DiscordClient(
         );
 
         if (userResponse.StatusCode != HttpStatusCode.Unauthorized)
+        {
+            if (userResponse.IsSuccessStatusCode)
+                _currentUser = User.Parse(
+                    await ReadTrackedJsonAsync(userResponse, cancellationToken)
+                );
+
             return (_resolvedTokenKind = TokenKind.User).Value;
+        }
 
         // Try authenticating as a bot
         using var botResponse = await GetResponseAsync(
@@ -115,9 +263,30 @@ public class DiscordClient(
         );
 
         if (botResponse.StatusCode != HttpStatusCode.Unauthorized)
+        {
+            if (botResponse.IsSuccessStatusCode)
+                _currentUser = User.Parse(
+                    await ReadTrackedJsonAsync(botResponse, cancellationToken)
+                );
+
             return (_resolvedTokenKind = TokenKind.Bot).Value;
+        }
 
         throw new DiscordChatExporterException("Authentication token is invalid.", true);
+    }
+
+    public async ValueTask<User> GetCurrentUserAsync(CancellationToken cancellationToken = default)
+    {
+        if (_currentUser is not null)
+            return _currentUser;
+
+        await ResolveTokenKindAsync(cancellationToken);
+
+        if (_currentUser is not null)
+            return _currentUser;
+
+        var response = await GetJsonResponseAsync("users/@me", cancellationToken);
+        return _currentUser = User.Parse(response);
     }
 
     private async ValueTask<HttpResponseMessage> GetResponseAsync(
@@ -130,6 +299,20 @@ public class DiscordClient(
             cancellationToken
         );
 
+    private async ValueTask<JsonElement> ReadTrackedJsonAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken
+    )
+    {
+        if (Telemetry is null)
+            return await response.Content.ReadAsJsonAsync(cancellationToken);
+
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        Telemetry.RecordBytesReceived(bytes.Length);
+        using var document = JsonDocument.Parse(bytes);
+        return document.RootElement.Clone();
+    }
+
     private async ValueTask<JsonElement> GetJsonResponseAsync(
         string url,
         CancellationToken cancellationToken = default
@@ -139,6 +322,9 @@ public class DiscordClient(
 
         if (!response.IsSuccessStatusCode)
         {
+            var errorContent = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+            Telemetry?.RecordBytesReceived(errorContent.Length);
+
             throw response.StatusCode switch
             {
                 HttpStatusCode.Unauthorized => throw new DiscordChatExporterException(
@@ -160,16 +346,14 @@ public class DiscordClient(
                         .StatusCode.ToString()
                         .SeparateWords(' ')
                         .ToLowerInvariant()}.
-                    Response content: {await response.Content.ReadAsStringAsync(
-                        cancellationToken
-                    )}
+                    Response content: {System.Text.Encoding.UTF8.GetString(errorContent)}
                     """,
                     true
                 ),
             };
         }
 
-        return await response.Content.ReadAsJsonAsync(cancellationToken);
+        return await ReadTrackedJsonAsync(response, cancellationToken);
     }
 
     private async ValueTask<JsonElement?> TryGetJsonResponseAsync(
@@ -179,7 +363,7 @@ public class DiscordClient(
     {
         using var response = await GetResponseAsync(url, cancellationToken);
         return response.IsSuccessStatusCode
-            ? await response.Content.ReadAsJsonAsync(cancellationToken)
+            ? await ReadTrackedJsonAsync(response, cancellationToken)
             : null;
     }
 
@@ -213,8 +397,16 @@ public class DiscordClient(
         CancellationToken cancellationToken = default
     )
     {
+        if (_userCache.TryGetValue(userId, out var cached))
+        {
+            Telemetry?.Log($"Cache hit: user {userId}");
+            return cached;
+        }
+
         var response = await TryGetJsonResponseAsync($"users/{userId}", cancellationToken);
-        return response?.Pipe(User.Parse);
+        var user = response?.Pipe(User.Parse);
+        _userCache[userId] = user;
+        return user;
     }
 
     public async IAsyncEnumerable<Guild> GetUserGuildsAsync(
@@ -357,12 +549,21 @@ public class DiscordClient(
         if (guildId == Guild.DirectMessages.Id)
             return null;
 
+        var cacheKey = (guildId, memberId);
+        if (_memberCache.TryGetValue(cacheKey, out var cached))
+        {
+            Telemetry?.Log($"Cache hit: member {memberId}");
+            return cached;
+        }
+
         var response = await TryGetJsonResponseAsync(
             $"guilds/{guildId}/members/{memberId}",
             cancellationToken
         );
 
-        return response?.Pipe(j => Member.Parse(j, guildId));
+        var member = response?.Pipe(j => Member.Parse(j, guildId));
+        _memberCache[cacheKey] = member;
+        return member;
     }
 
     public async ValueTask<Invite?> TryGetInviteAsync(
@@ -766,7 +967,8 @@ public class DiscordClient(
                 // Some messages, for example thread starter messages, are returned by the API as content-less references.
                 // Try to resolve them to the actual message so that they appear as they do in the Discord client.
                 var actualMessage =
-                    message.Kind == MessageKind.ThreadStarterMessage
+                    _requestOptions.ResolveThreadStarterMessages
+                    && message.Kind == MessageKind.ThreadStarterMessage
                     && message.Reference?.ChannelId is { } referencedChannelId
                     && message.Reference?.MessageId is { } referencedMessageId
                         ? await TryGetMessageAsync(

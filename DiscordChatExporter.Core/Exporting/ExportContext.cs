@@ -18,6 +18,7 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
     private readonly Dictionary<Snowflake, Member?> _membersById = new();
     private readonly Dictionary<Snowflake, Channel?> _channelsById = new();
     private readonly Dictionary<Snowflake, Role> _rolesById = new();
+    private readonly HashSet<string> _queuedAssetUrls = new(StringComparer.Ordinal);
 
     private readonly ExportAssetDownloader _assetDownloader = new(
         request.AssetsDirPath,
@@ -76,6 +77,14 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
         if (_membersById.ContainsKey(id))
             return;
 
+        if (!Discord.RequestOptions.ResolveMembers)
+        {
+            _membersById[id] = fallbackUser is not null
+                ? Member.CreateFallback(fallbackUser)
+                : null;
+            return;
+        }
+
         var member = await Discord.TryGetGuildMemberAsync(Request.Guild.Id, id, cancellationToken);
 
         // User may have left the guild since they were mentioned.
@@ -120,6 +129,31 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
     public Color? TryGetUserColor(Snowflake id) =>
         GetUserRoles(id).Where(r => r.Color is not null).Select(r => r.Color).FirstOrDefault();
 
+    private string FormatAssetPath(string filePath)
+    {
+        var relativeFilePath = Path.GetRelativePath(Request.OutputDirPath, filePath);
+
+        // Prefer the relative path so that the export package can be copied around without breaking references.
+        // However, if the assets directory lies outside the export directory, use the absolute path instead.
+        var shouldUseAbsoluteFilePath =
+            relativeFilePath.StartsWith(
+                ".." + Path.DirectorySeparatorChar,
+                StringComparison.Ordinal
+            )
+            || relativeFilePath.StartsWith(
+                ".." + Path.AltDirectorySeparatorChar,
+                StringComparison.Ordinal
+            );
+
+        var optimalFilePath = shouldUseAbsoluteFilePath ? filePath : relativeFilePath;
+
+        // For HTML, the path needs to be properly formatted
+        if (Request.Format is ExportFormat.HtmlDark or ExportFormat.HtmlLight)
+            return Url.EncodeFilePath(optimalFilePath);
+
+        return optimalFilePath;
+    }
+
     public async ValueTask<string> ResolveAssetUrlAsync(
         string url,
         CancellationToken cancellationToken = default
@@ -128,30 +162,29 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
         if (!Request.ShouldDownloadAssets)
             return url;
 
+        if (Discord.RequestOptions.DeferAssetDownloads)
+        {
+            if (_queuedAssetUrls.Add(url))
+                Discord.Telemetry?.Log(
+                    $"MEDIA QUEUED ({_queuedAssetUrls.Count}): {Path.GetFileName(_assetDownloader.GetTargetFilePath(url))}"
+                );
+            return FormatAssetPath(_assetDownloader.GetTargetFilePath(url));
+        }
+
         try
         {
-            var filePath = await _assetDownloader.DownloadAsync(url, cancellationToken);
-            var relativeFilePath = Path.GetRelativePath(Request.OutputDirPath, filePath);
+            var delay = Discord.RequestOptions.GetNextDelay();
+            if (delay > TimeSpan.Zero)
+                await Task.Delay(delay, cancellationToken);
 
-            // Prefer the relative path so that the export package can be copied around without breaking references.
-            // However, if the assets directory lies outside the export directory, use the absolute path instead.
-            var shouldUseAbsoluteFilePath =
-                relativeFilePath.StartsWith(
-                    ".." + Path.DirectorySeparatorChar,
-                    StringComparison.Ordinal
-                )
-                || relativeFilePath.StartsWith(
-                    ".." + Path.AltDirectorySeparatorChar,
-                    StringComparison.Ordinal
-                );
+            var filePath = await _assetDownloader.DownloadAsync(
+                url,
+                Discord.RequestOptions,
+                Discord.Telemetry,
+                cancellationToken
+            );
 
-            var optimalFilePath = shouldUseAbsoluteFilePath ? filePath : relativeFilePath;
-
-            // For HTML, the path needs to be properly formatted
-            if (Request.Format is ExportFormat.HtmlDark or ExportFormat.HtmlLight)
-                return Url.EncodeFilePath(optimalFilePath);
-
-            return optimalFilePath;
+            return FormatAssetPath(filePath);
         }
         // Try to catch only exceptions related to failed HTTP requests
         // https://github.com/Tyrrrz/DiscordChatExporter/issues/332
@@ -161,6 +194,42 @@ internal class ExportContext(DiscordClient discord, ExportRequest request)
             // We don't want this to crash the exporting process in case of failure.
             // TODO: add logging so we can be more liberal with catching exceptions.
             return url;
+        }
+    }
+
+    public async ValueTask DownloadQueuedAssetsAsync(CancellationToken cancellationToken = default)
+    {
+        if (!Request.ShouldDownloadAssets || _queuedAssetUrls.Count == 0)
+            return;
+
+        var urls = _queuedAssetUrls.ToArray();
+        _queuedAssetUrls.Clear();
+
+        // Download deferred assets in a shuffled order with optional pacing/jitter
+        Random.Shared.Shuffle(urls);
+        Discord.Telemetry?.Log($"Downloading {urls.Length} deferred asset(s) in shuffled order...");
+
+        foreach (var url in urls)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var delay = Discord.RequestOptions.GetNextDelay();
+            if (delay > TimeSpan.Zero)
+                await Task.Delay(delay, cancellationToken);
+
+            try
+            {
+                await _assetDownloader.DownloadAsync(
+                    url,
+                    Discord.RequestOptions,
+                    Discord.Telemetry,
+                    cancellationToken
+                );
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+            {
+                Discord.Telemetry?.Log($"MEDIA ERROR: {ex.Message}");
+            }
         }
     }
 }

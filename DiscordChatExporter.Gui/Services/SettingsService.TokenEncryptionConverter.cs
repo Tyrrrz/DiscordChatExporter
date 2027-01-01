@@ -9,7 +9,7 @@ namespace DiscordChatExporter.Gui.Services;
 
 public partial class SettingsService
 {
-    private class TokenEncryptionConverter : JsonConverter<string?>
+    internal class TokenEncryptionConverter : JsonConverter<string?>
     {
         private const string Prefix = "enc:";
 

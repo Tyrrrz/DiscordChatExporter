@@ -137,6 +137,142 @@ public class SettingsViewModel : DialogViewModelBase
         set => _settingsService.ParallelLimit = Math.Clamp(value, 1, 10);
     }
 
+    public IReadOnlyList<string> AvailableHeaderPresets { get; } =
+    ["None", "Chrome (Windows)", "Firefox (Windows)", "Safari (macOS)", "Custom"];
+
+    public string HeaderPreset
+    {
+        get => _settingsService.HeaderPreset;
+        set
+        {
+            if (_settingsService.HeaderPreset == value)
+                return;
+
+            _settingsService.HeaderPreset = value;
+
+            var defaultLocale = string.IsNullOrWhiteSpace(_settingsService.Locale)
+                ? "en-US"
+                : _settingsService.Locale;
+
+            switch (value)
+            {
+                case "None":
+                    _settingsService.UserAgent = null;
+                    _settingsService.SuperProperties = null;
+                    _settingsService.DiscordLocale = null;
+                    _settingsService.Referer = null;
+                    break;
+
+                case "Chrome (Windows)":
+                    _settingsService.UserAgent =
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36";
+                    _settingsService.DiscordLocale = defaultLocale;
+                    _settingsService.Referer = "https://discord.com/channels/@me";
+                    break;
+
+                case "Firefox (Windows)":
+                    _settingsService.UserAgent =
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:136.0) Gecko/20100101 Firefox/136.0";
+                    _settingsService.DiscordLocale = defaultLocale;
+                    _settingsService.Referer = "https://discord.com/channels/@me";
+                    break;
+
+                case "Safari (macOS)":
+                    _settingsService.UserAgent =
+                        "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15";
+                    _settingsService.DiscordLocale = defaultLocale;
+                    _settingsService.Referer = "https://discord.com/channels/@me";
+                    break;
+            }
+        }
+    }
+
+    public string UserAgent
+    {
+        get => _settingsService.UserAgent ?? "";
+        set
+        {
+            _settingsService.UserAgent = value.NullIfWhiteSpace();
+            if (_settingsService.HeaderPreset != "Custom")
+                _settingsService.HeaderPreset = "Custom";
+        }
+    }
+
+    public string SuperProperties
+    {
+        get => _settingsService.SuperProperties ?? "";
+        set
+        {
+            _settingsService.SuperProperties = value.NullIfWhiteSpace();
+            if (_settingsService.HeaderPreset != "Custom")
+                _settingsService.HeaderPreset = "Custom";
+        }
+    }
+
+    public string DiscordLocale
+    {
+        get => _settingsService.DiscordLocale ?? "";
+        set
+        {
+            _settingsService.DiscordLocale = value.NullIfWhiteSpace();
+            if (_settingsService.HeaderPreset != "Custom")
+                _settingsService.HeaderPreset = "Custom";
+        }
+    }
+
+    public string Referer
+    {
+        get => _settingsService.Referer ?? "";
+        set
+        {
+            _settingsService.Referer = value.NullIfWhiteSpace();
+            if (_settingsService.HeaderPreset != "Custom")
+                _settingsService.HeaderPreset = "Custom";
+        }
+    }
+
+    public int MinRequestDelayMs
+    {
+        get => _settingsService.MinRequestDelayMs;
+        set
+        {
+            var clamped = Math.Clamp(value, 0, 60_000);
+            _settingsService.MinRequestDelayMs = clamped;
+            if (_settingsService.MaxRequestDelayMs < clamped)
+                _settingsService.MaxRequestDelayMs = clamped;
+        }
+    }
+
+    public int MaxRequestDelayMs
+    {
+        get => _settingsService.MaxRequestDelayMs;
+        set
+        {
+            var clamped = Math.Clamp(value, 0, 60_000);
+            _settingsService.MaxRequestDelayMs = clamped;
+            if (_settingsService.MinRequestDelayMs > clamped)
+                _settingsService.MinRequestDelayMs = clamped;
+        }
+    }
+
+    public bool DeferAssetDownloads
+    {
+        get => _settingsService.DeferAssetDownloads;
+        set => _settingsService.DeferAssetDownloads = value;
+    }
+
+    public bool ResolveMembers
+    {
+        get => _settingsService.ResolveMembers;
+        set => _settingsService.ResolveMembers = value;
+    }
+
+    public bool ResolveThreadStarterMessages
+    {
+        get => _settingsService.ResolveThreadStarterMessages;
+        set => _settingsService.ResolveThreadStarterMessages = value;
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)

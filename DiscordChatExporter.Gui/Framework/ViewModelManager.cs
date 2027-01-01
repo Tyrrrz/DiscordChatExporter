@@ -29,6 +29,9 @@ public class ViewModelManager(IServiceProvider services, LocalizationManager loc
         return viewModel;
     }
 
+    public ExportProgressViewModel GetExportProgressViewModel() =>
+        services.GetRequiredService<ExportProgressViewModel>();
+
     public MessageBoxViewModel GetMessageBoxViewModel(
         string title,
         string message,

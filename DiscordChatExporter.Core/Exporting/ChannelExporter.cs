@@ -104,5 +104,7 @@ public class ChannelExporter(DiscordClient discord)
                 );
             }
         }
+
+        await context.DownloadQueuedAssetsAsync(cancellationToken);
     }
 }
